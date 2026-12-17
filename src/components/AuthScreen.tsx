@@ -191,6 +191,7 @@ function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex flex-col px-6 py-8 sm:px-10">
         <p className="flex items-center gap-2.5 font-semibold"><Box size={22} className="text-accent" />Smart Routine Cube</p>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
+        <a href="privacy.html" target="_blank" className="self-center text-sm text-faint hover:text-ink hover:underline">Privacy policy</a>
       </main>
       <Showcase />
     </div>

@@ -4,6 +4,8 @@ A cube that tracks your time by which side faces up, with a dashboard you sign i
 
 **Website:** https://meghan101.github.io/smart-routine-cube/
 
+Its privacy policy is `privacy.html`. Update it, and its date, whenever the app starts storing something new.
+
 Accounts, tasks and history live in a [Supabase](https://supabase.com) cloud database. Each person sees only their own cube.
 
 ## See the database

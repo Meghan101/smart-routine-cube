@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { cloud } from '../lib/cloud.ts';
 
@@ -31,6 +31,7 @@ export function AccountMenu({ user }: { user: User }) {
             {name && <p className="truncate font-medium">{name}</p>}
             <p className="truncate text-dim">{user.email ?? 'Signed in'}</p>
           </div>
+          <a href="privacy.html" target="_blank" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-line"><ShieldCheck size={16} />Privacy policy</a>
           <button type="button" onClick={() => cloud!.auth.signOut({ scope: 'local' })} className="flex w-full items-center gap-2.5 rounded-lg border-t border-line px-3 py-2.5 text-left hover:bg-line">
             <LogOut size={16} />Sign out
           </button>
