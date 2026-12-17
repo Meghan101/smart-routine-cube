@@ -12,7 +12,7 @@ export function useSession() {
     if (!cloud) return;
     const { data } = cloud.auth.onAuthStateChange((event, next) => {
       setSession(next);
-      if (next) arrival.problem = '';
+      if (next) arrival.problem = arrival.notice = '';
       if (event === 'PASSWORD_RECOVERY') setResetting(true);
       if (event === 'SIGNED_OUT') setResetting(false);
     });

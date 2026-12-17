@@ -144,6 +144,19 @@ test('sample history can be added and cleared', async () => {
   assert.equal(cube().sessions.filter((s) => s.source === 'sample').length, 0);
 });
 
+test('deleting the account signs out a dashboard left open on another device', async () => {
+  const other = await dashboard();
+  const { supabase } = running.at(-1)!;
+  const events: string[] = [];
+  supabase.auth.onAuthStateChange((event) => void events.push(event));
+  const owner = visitor();
+  await owner.auth.signInWithPassword({ email, password: PASSWORD });
+  assert.equal((await owner.rpc('delete_account')).error, null);
+  await other.client.turnTo('LEFT');   // makes it talk to the cloud now instead of at the next check-in
+  await until('signed out', () => events.includes('SIGNED_OUT'));
+  assert.equal((await visitor().auth.signInWithPassword({ email, password: PASSWORD })).error?.code, 'invalid_credentials');
+});
+
 test('a lost connection is explained in plain words', async () => {
   const supabase = createClient('http://127.0.0.1:9', 'test', { auth: { persistSession: false } });
   const client = new CubeClient(supabase);

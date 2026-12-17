@@ -14,8 +14,8 @@ function readArrival(): string {
   return given.get('error') === 'access_denied' ? 'Sign-in was cancelled.' : (given.get('error_description') ?? 'Sign-in did not work. Try again.');
 }
 
-/** What to say if Google, GitHub or an emailed link brought someone here but they end up not signed in. */
-export const arrival = { problem: readArrival() };
+/** What the sign-in page should say first: why Google, GitHub or an emailed link didn't sign someone in, or that their account is gone. */
+export const arrival = { problem: readArrival(), notice: '' };
 
 /** Null until the project address is filled in (see README, "Cloud setup"). */
 export const cloud = cloudUrl && cloudKey ? createClient(cloudUrl, cloudKey, { auth: { flowType: 'pkce' } }) : null;

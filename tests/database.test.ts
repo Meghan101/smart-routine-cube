@@ -60,7 +60,7 @@ test('nobody can write to the tables directly or read key fingerprints', async (
 });
 
 test('signed-out visitors cannot use any dashboard function', async () => {
-  for (const fn of ['open_cube()', 'dashboard_open()', 'use_simulator()', 'reset_faces()', `clear_practice('sample')`, 'new_device_key()', `save_calibration('{}')`, `add_sample_history('[]')`, `save_face('TOP', 'x', 'rest', 1, '')`]) {
+  for (const fn of ['open_cube()', 'dashboard_open()', 'use_simulator()', 'reset_faces()', `clear_practice('sample')`, 'new_device_key()', `save_calibration('{}')`, `add_sample_history('[]')`, `save_face('TOP', 'x', 'rest', 1, '')`, 'delete_account()']) {
     await assert.rejects(call(null, `public.${fn}`), /permission denied/, fn);
   }
 });
@@ -180,11 +180,20 @@ test('clearing sample history keeps time from a real cube', async () => {
   assert.deepEqual((await open(ana)).sessions.map((s: any) => s.source), ['device']);
 });
 
-test('deleting an account removes everything that belongs to it', async () => {
-  await key(ana);
-  await call(ana, 'public.add_sample_history($1)', [sampleSessions(Date.now())]);
-  await cloud.db.query('delete from auth.users where id = $1', [ana]);
-  for (const table of ['cubes', 'faces', 'sessions', 'device_keys']) {
-    assert.equal((await cloud.db.query(`select 1 from public.${table} where user_id = $1`, [ana])).rows.length, 0, table);
-  }
+test('deleting your account removes everything of yours and nothing of anyone else', async () => {
+  const keys = { ana: await key(ana), ben: await key(ben) };
+  for (const who of [ana, ben]) await call(who, 'public.add_sample_history($1)', [sampleSessions(Date.now())]);
+  const rows = async (who: string) => {
+    const tables = ['public.cubes', 'public.faces', 'public.sessions', 'public.device_keys'].map((t) => `(select count(*)::int from ${t} where user_id = $1)`);
+    return Object.values((await cloud.db.query<Record<string, number>>(`select (select count(*)::int from auth.users where id = $1) as u, ${tables.map((t, i) => `${t} as t${i}`)}`, [who])).rows[0]);
+  };
+  const bens = await rows(ben);
+  assert.ok(bens.every((n) => n > 0));
+  await call(ana, 'public.delete_account()');
+  assert.deepEqual(await rows(ana), [0, 0, 0, 0, 0]);
+  assert.deepEqual(await rows(ben), bens);
+  await assert.rejects(report(keys.ana, 'TOP'), /Unknown cube key/);
+  await report(keys.ben, 'TOP');
+  await assert.rejects(open(ana), /foreign key/, 'a leftover sign-in must not bring the cube back');
+  assert.deepEqual(await rows(ana), [0, 0, 0, 0, 0]);
 });

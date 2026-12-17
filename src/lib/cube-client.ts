@@ -11,9 +11,12 @@ const SHOW_MS = 250;
 const CHECK_IN_MS = 15_000;
 const RETRY_MS = 3000;
 const DEVICE_QUIET_MS = 25_000;
+/** Postgres for "that points at something that doesn't exist": here, a cube for a deleted account. */
+const NO_SUCH_ACCOUNT = '23503';
 
 /** A row of the `cubes` table. */
 interface CubeRow {
+  user_id: string | null;
   mode: 'simulator' | 'device';
   face: FaceId;
   face_since: string;
@@ -36,7 +39,7 @@ interface Loaded {
 export interface DeviceKey { hint: string; createdAt: string }
 export interface CubeView { cube: CubeState | null; connected: boolean; deviceKey: DeviceKey | null; problem: string | null }
 
-const explain = (message: string) =>
+export const explain = (message: string) =>
   /fetch|network|load failed/i.test(message) ? "Can't reach the cloud. Check your internet connection." : message;
 
 /** Keeps one person's cube in step with the cloud, and runs the simulated cube while this page is open. */
@@ -105,6 +108,11 @@ export class CubeClient {
   async #call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
     const { data, error, status } = await this.#cloud.rpc(fn, args);
     this.#reachable = !error || status >= 400;
+    // Deleted from another device. This sign-in would otherwise linger for up to an hour.
+    if (error?.code === NO_SUCH_ACCOUNT || (fn === 'dashboard_open' && !error && !(data as CubeRow | null)?.user_id)) {
+      void this.#cloud.auth.signOut({ scope: 'local' });
+      throw new Error('This account has been deleted.');
+    }
     if (error) throw new Error(explain(error.message));
     return data as T;
   }

@@ -24,6 +24,7 @@ export function Panel({ title, hint, actions, children, className = '' }: {
 const STYLES = {
   primary: 'bg-accent text-page hover:bg-sky-300',
   plain: 'border border-line bg-raised text-ink hover:border-faint',
+  danger: 'bg-bad text-page enabled:hover:bg-red-300',
 };
 
 export function Button({ kind = 'plain', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: keyof typeof STYLES }) {

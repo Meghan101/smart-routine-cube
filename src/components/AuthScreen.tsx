@@ -110,6 +110,7 @@ export function AuthScreen() {
         {mode === 'forgot' && "Enter your email and we'll send you a link to choose a new one."}
       </p>
 
+      {arrival.notice && mode === 'signin' && <p role="status" className="mt-6 rounded-lg border border-good/40 bg-good/10 p-3 text-sm text-good">{arrival.notice}</p>}
       {!cloud && (
         <p className="mt-6 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm text-warn">This copy isn't connected to its cloud database yet. Follow "Cloud setup" in the README.</p>
       )}

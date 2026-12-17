@@ -1,10 +1,12 @@
 import type { User } from '@supabase/supabase-js';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { cloud } from '../lib/cloud.ts';
+import { DeleteAccount } from './DeleteAccount.tsx';
 
 export function AccountMenu({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const { full_name: name, avatar_url: photo } = user.user_metadata as { full_name?: string; avatar_url?: string };
   const initial = (name || user.email || '?')[0].toUpperCase();
@@ -35,8 +37,12 @@ export function AccountMenu({ user }: { user: User }) {
           <button type="button" onClick={() => cloud!.auth.signOut({ scope: 'local' })} className="flex w-full items-center gap-2.5 rounded-lg border-t border-line px-3 py-2.5 text-left hover:bg-line">
             <LogOut size={16} />Sign out
           </button>
+          <button type="button" onClick={() => { setOpen(false); setDeleting(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-bad hover:bg-line">
+            <Trash2 size={16} />Delete my account
+          </button>
         </div>
       )}
+      {deleting && <DeleteAccount email={user.email} onClose={() => setDeleting(false)} />}
     </div>
   );
 }

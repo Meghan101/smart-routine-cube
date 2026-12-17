@@ -22,12 +22,14 @@ Open the [smart-routine-cube project](https://supabase.com/dashboard/project/syr
 
 As the project's owner you can see and change everyone's rows there. People using the dashboard can't see each other's.
 
+Anyone can erase their own account from the menu under their picture. To do it for someone who can't sign in, delete them under **Authentication › Users**; their cube, tasks and history go with them.
+
 ## Cloud setup
 
-You do this once. For this project, all six steps are done. Google sign-in is still in testing mode, so only the test users listed under **Audience** in Google Cloud can use it.
+You do this once. For this project, all six steps are done. Google sign-in is published, so anyone with a Google account can use it. Until Google verifies the app's branding, its sign-in page may show the Supabase address instead of the app's name.
 
 1. **Project.** Create a free project at https://supabase.com/dashboard, in the region nearest you.
-2. **Database.** Open **SQL Editor**, paste in all of `supabase/migrations/20261217000000_cube.sql` and press **Run**.
+2. **Database.** Open **SQL Editor**, paste in each file from `supabase/migrations/`, oldest first, and press **Run**.
 3. **Address.** Copy the project URL and the *publishable* key from the project's **Connect** button into `.env`.
 4. **Allowed addresses.** In **Authentication › URL Configuration**, set **Site URL** to your website's address. Add these under **Redirect URLs**: the website's address, `http://localhost:5199/` and `cubecompanion://signed-in`.
 5. **GitHub sign-in.** At https://github.com/settings/developers create an **OAuth App**. Its callback URL is `https://YOUR_PROJECT.supabase.co/auth/v1/callback`. Paste the client ID and secret into **Authentication › Sign In / Providers › GitHub**.
